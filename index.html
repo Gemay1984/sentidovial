@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentido Vial | Quindío y Armenia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;700;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+        
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: #0f172a; /* Slate 900 oscuro cinematográfico */
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .cinematic-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- Efectos Cinematográficos --- */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .glass-nav {
+            background: linear-gradient(to bottom, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.8));
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        @keyframes cinematicZoom {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+        .animate-bg-zoom {
+            animation: cinematicZoom 30s infinite alternate linear;
+        }
+
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeEnterAnim 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeEnterAnim {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .view-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .view-section.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .ad-placeholder {
+            background: rgba(255,255,255,0.03);
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-yellow-400 selection:text-slate-900">
+
+    <!-- Navbar Cinematográfico -->
+    <nav class="glass-nav fixed w-full top-0 z-50 transition-all duration-300">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center cursor-pointer" onclick="navigate('home')">
+                <img src="https://i.postimg.cc/brKwkSQD/recrea-este-logo-en-fondo-202605012011.jpg" alt="Logotipo" class="h-10 md:h-12 w-auto rounded shadow-[0_0_15px_rgba(250,204,21,0.3)]">
+                <span class="ml-3 text-xl font-bold tracking-widest uppercase hidden sm:block"><span class="text-white">Sentido</span><span class="text-yellow-400">Vial</span></span>
+            </div>
+            
+            <!-- Menú Escritorio -->
+            <div class="hidden lg:flex space-x-6 font-semibold text-sm tracking-wide items-center text-slate-300">
+                <a href="javascript:void(0)" onclick="navigate('home')" class="hover:text-yellow-400 transition nav-link" data-target="home">INICIO</a>
+                <a href="javascript:void(0)" onclick="navigate('noticias')" class="hover:text-yellow-400 transition nav-link" data-target="noticias">NOTICIAS</a>
+                <a href="javascript:void(0)" onclick="navigate('podcasts')" class="hover:text-yellow-400 transition nav-link" data-target="podcasts">PODCASTS</a>
+                <a href="javascript:void(0)" onclick="navigate('redes')" class="hover:text-yellow-400 transition nav-link" data-target="redes">REDES</a>
+                <a href="javascript:void(0)" onclick="navigate('educacion')" class="hover:text-yellow-400 transition nav-link" data-target="educacion">JUEGOS</a>
+                <a href="javascript:void(0)" onclick="navigate('asesoria')" class="hover:text-yellow-400 transition nav-link" data-target="asesoria">ASESORÍA JURÍDICA</a>
+                <a href="javascript:void(0)" onclick="navigate('clasificados')" class="hover:text-yellow-400 transition flex items-center nav-link" data-target="clasificados">
+                    CLASIFICADOS
+                </a>
+            </div>
+
+            <!-- Botón Móvil -->
+            <button id="mobileMenuBtn" class="lg:hidden text-white focus:outline-none p-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+        </div>
+
+        <!-- Menú Móvil -->
+        <div id="mobileMenu" class="hidden lg:hidden bg-slate-900 border-t border-slate-800 absolute w-full shadow-2xl">
+            <div class="px-6 py-6 space-y-5 flex flex-col font-bold tracking-widest text-sm text-center">
+                <a href="javascript:void(0)" onclick="navigate('home')" class="block text-slate-300 hover:text-yellow-400">INICIO</a>
+                <a href="javascript:void(0)" onclick="navigate('noticias')" class="block text-slate-300 hover:text-yellow-400">NOTICIAS (ARMENIA)</a>
+                <a href="javascript:void(0)" onclick="navigate('podcasts')" class="block text-slate-300 hover:text-yellow-400">PODCASTS</a>
+                <a href="javascript:void(0)" onclick="navigate('redes')" class="block text-slate-300 hover:text-yellow-400">REDES SOCIALES</a>
+                <a href="javascript:void(0)" onclick="navigate('educacion')" class="block text-slate-300 hover:text-yellow-400">SIMULADORES</a>
+                <a href="javascript:void(0)" onclick="navigate('asesoria')" class="block text-slate-300 hover:text-yellow-400">ASESORÍA JURÍDICA</a>
+                <a href="javascript:void(0)" onclick="navigate('clasificados')" class="block text-yellow-400">CLASIFICADOS</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenedor Principal (Vistas SPA) -->
+    <main class="pt-16 min-h-screen">
+
+        <!-- ========================================== -->
+        <!-- VISTA: INICIO (HOME) -->
+        <!-- ========================================== -->
+        <section id="view-home" class="view-section active">
+            <!-- Hero Cinematográfico -->
+            <div class="relative h-[85vh] flex items-center overflow-hidden">
+                <div class="absolute inset-0 z-0">
+                    <!-- Imagen de Armenia/Quindio (Representativa) -->
+                    <img src="https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&q=80&w=1920" class="w-full h-full object-cover animate-bg-zoom opacity-40" alt="Vías del Quindío">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-slate-900/60 to-transparent"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-slate-900 via-slate-900/80 to-transparent"></div>
+                </div>
+                
+                <div class="container mx-auto px-6 relative z-10 fade-enter">
+                    <div class="max-w-3xl">
+                        <span class="text-yellow-400 font-bold tracking-[0.2em] text-sm mb-4 block uppercase flex items-center">
+                            <span class="w-8 h-px bg-yellow-400 mr-4"></span> Movilidad Quindío
+                        </span>
+                        <h1 class="text-5xl md:text-7xl font-bold text-white leading-tight mb-6 cinematic-title text-shadow-xl drop-shadow-2xl">
+                            El latido de <br><span class="text-yellow-400 italic">Armenia</span> en la vía.
+                        </h1>
+                        <p class="text-slate-300 text-lg md:text-xl mb-10 max-w-2xl font-light leading-relaxed border-l-2 border-slate-600 pl-4">
+                            Actualidad de SETTA, reporte de las Autopistas del Café, asesoría jurídica frente a fotomultas y el único simulador virtual del Eje Cafetero.
+                        </p>
+                        <div class="flex flex-col sm:flex-row gap-5">
+                            <button onclick="navigate('noticias')" class="bg-yellow-400 text-slate-900 px-8 py-4 rounded font-bold hover:bg-yellow-300 transition uppercase tracking-widest text-sm shadow-[0_0_20px_rgba(250,204,21,0.4)]">
+                                Últimas Noticias
+                            </button>
+                            <button onclick="navigate('educacion')" class="glass-panel text-white px-8 py-4 rounded font-bold hover:bg-white/10 transition uppercase tracking-widest text-sm flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                                Simulador 3D
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Espacio AdSense Banner -->
+            <div class="container mx-auto px-4 py-8">
+                <div class="ad-placeholder w-full h-24 rounded">
+                    <p class="text-xs uppercase tracking-widest">Espacio Publicitario Destacado</p>
+                </div>
+            </div>
+
+            <!-- NUEVO: Dashboard Tránsito y Pico y Placa -->
+            <div class="container mx-auto px-4 pb-12 fade-enter" style="animation-delay: 0.1s;">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Mapa de Tráfico Waze -->
+                    <div class="lg:col-span-2 glass-panel rounded-xl overflow-hidden p-1 shadow-2xl">
+                        <div class="bg-slate-900 px-4 py-3 border-b border-slate-700/50 flex justify-between items-center">
+                            <h3 class="font-bold text-yellow-400 uppercase tracking-widest text-sm flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A2 2 0 013 15.487V6.707a2 2 0 011.132-1.789L9 2.5l5.868 2.418A2 2 0 0116 6.707v8.78a2 2 0 01-1.132 1.789L9 20z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20v-9.5L16 8" /></svg>
+                                Tránsito en Vivo - Armenia
+                            </h3>
+                            <span class="flex h-3 w-3 relative" title="En vivo">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                            </span>
+                        </div>
+                        <div class="h-[300px] w-full bg-slate-800 relative">
+                            <!-- Coordenadas centradas en Armenia, Quindío -->
+                            <iframe src="https://embed.waze.com/iframe?zoom=14&lat=4.53389&lon=-75.68111&ct=livemap" width="100%" height="100%" style="border:0;" allowfullscreen></iframe>
+                        </div>
+                    </div>
+
+                    <!-- Pico y Placa Widget -->
+                    <div class="glass-panel rounded-xl p-6 flex flex-col justify-center relative overflow-hidden text-center shadow-2xl border-t-4 border-yellow-400">
+                        <div class="absolute -right-10 -top-10 text-slate-700/30 pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-48 w-48" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+                        </div>
+                        <h3 class="font-bold text-white uppercase tracking-widest text-sm mb-1 relative z-10">Pico y Placa Hoy</h3>
+                        <p id="fecha-actual" class="text-slate-400 text-xs mb-4 relative z-10 uppercase">Cargando...</p>
+                        
+                        <div class="bg-slate-900/80 border border-slate-700 rounded-2xl py-6 px-4 relative z-10 mb-4 shadow-inner">
+                            <p id="dia-pico-placa" class="text-yellow-400 font-bold mb-2 tracking-widest">DÍA</p>
+                            <p id="num-pico-placa" class="text-6xl cinematic-title font-bold text-white drop-shadow-lg">--</p>
+                        </div>
+                        
+                        <p class="text-xs text-slate-400 relative z-10">Aplica para Particulares y Motos<br><span class="text-yellow-400 font-semibold">Armenia (Centro) 7:00 AM - 7:00 PM</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Accesos Rápidos -->
+            <div class="container mx-auto px-4 pb-20">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="glass-panel p-8 rounded-xl hover:border-yellow-400/50 transition cursor-pointer group" onclick="navigate('asesoria')">
+                        <h3 class="text-xl font-bold text-white mb-2 cinematic-title group-hover:text-yellow-400 transition">Asesoría Legal <br>Eje Cafetero</h3>
+                        <p class="text-slate-400 text-sm">¿Comparendo injusto en el Quindío? Te ayudamos.</p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-xl hover:border-yellow-400/50 transition cursor-pointer group" onclick="navigate('clasificados')">
+                        <h3 class="text-xl font-bold text-white mb-2 cinematic-title group-hover:text-yellow-400 transition">Clasificados <br>Automotrices</h3>
+                        <p class="text-slate-400 text-sm">Compra y venta de vehículos en Armenia y la región.</p>
+                    </div>
+                    <div class="glass-panel p-8 rounded-xl hover:border-yellow-400/50 transition cursor-pointer group" onclick="window.open('https://fcm.org.co/simit/', '_blank')">
+                        <h3 class="text-xl font-bold text-white mb-2 cinematic-title group-hover:text-yellow-400 transition">Consulta <br>SIMIT / RUNT</h3>
+                        <p class="text-slate-400 text-sm">Verifica tus infracciones a nivel nacional.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA: NOTICIAS (Armenia & Quindío) -->
+        <!-- ========================================== -->
+        <section id="view-noticias" class="view-section py-12">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16 fade-enter">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white cinematic-title mb-4">Actualidad <span class="text-yellow-400 italic">Quindiana</span></h2>
+                    <p class="text-slate-400 max-w-2xl mx-auto">El pulso de las vías en Armenia, Calarcá, Montenegro y toda la región cafetera.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <!-- Columna Principal -->
+                    <div class="lg:col-span-8 space-y-8 fade-enter" style="animation-delay: 0.2s;">
+                        
+                        <!-- Noticia Principal: Armenia -->
+                        <article class="glass-panel rounded-2xl overflow-hidden group cursor-pointer" onclick="abrirModalNoticia('pico-placa')">
+                            <div class="h-72 overflow-hidden relative">
+                                <img src="https://images.unsplash.com/photo-1506526135688-6d274092b77a?auto=format&fit=crop&q=80&w=1000" class="w-full h-full object-cover group-hover:scale-110 transition duration-1000" alt="Centro de Armenia">
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 to-transparent opacity-90"></div>
+                                <div class="absolute bottom-6 left-6 right-6">
+                                    <span class="bg-yellow-500 text-slate-900 text-xs font-bold px-3 py-1 rounded uppercase tracking-widest mb-3 inline-block">Armenia • SETTA</span>
+                                    <h3 class="text-2xl md:text-3xl font-bold text-white cinematic-title leading-tight drop-shadow-lg">Atención: SETTA anuncia nueva rotación del Pico y Placa en el centro de Armenia</h3>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <p class="text-slate-400 text-sm mb-4">La Secretaría de Tránsito y Transporte de Armenia (SETTA) confirmó los cambios en los perímetros restringidos entre las carreras 13 y 19. Conoce el nuevo calendario numérico para evitar sanciones este semestre.</p>
+                                <span class="text-yellow-400 text-xs font-bold uppercase tracking-widest flex items-center group-hover:translate-x-2 transition-transform">
+                                    Leer Informe Completo <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" /></svg>
+                                </span>
+                            </div>
+                        </article>
+
+                        <!-- Grid de Noticias Secundarias -->
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <!-- Noticia Vía La Línea -->
+                            <article class="glass-panel rounded-xl overflow-hidden group cursor-pointer" onclick="abrirModalNoticia('la-linea')">
+                                <div class="h-48 overflow-hidden relative">
+                                    <img src="https://images.unsplash.com/photo-1545620986-7a892780e557?auto=format&fit=crop&q=80&w=500" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="Vía La Línea">
+                                    <span class="absolute top-4 left-4 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded uppercase">Movilidad Nal.</span>
+                                </div>
+                                <div class="p-5">
+                                    <h3 class="text-xl font-bold text-white cinematic-title mb-2">Paso a un carril en la vía La Línea por mantenimiento</h3>
+                                    <p class="text-slate-400 text-sm mb-4 line-clamp-3">Invías anunció cierres parciales nocturnos en el tramo Calarcá - Cajamarca durante todo el fin de semana para labores de demarcación.</p>
+                                    <span class="text-slate-300 text-xs uppercase tracking-wider group-hover:text-yellow-400 transition">Ver horarios &rarr;</span>
+                                </div>
+                            </article>
+
+                            <!-- Noticia Fotomultas Quindío -->
+                            <article class="glass-panel rounded-xl overflow-hidden group cursor-pointer" onclick="abrirModalNoticia('fotomultas-quindio')">
+                                <div class="h-48 overflow-hidden relative">
+                                    <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&q=80&w=500" class="w-full h-full object-cover group-hover:scale-110 transition duration-700" alt="Cámara">
+                                    <span class="absolute top-4 left-4 bg-blue-600 text-white text-xs font-bold px-2 py-1 rounded uppercase">Judicial</span>
+                                </div>
+                                <div class="p-5">
+                                    <h3 class="text-xl font-bold text-white cinematic-title mb-2">Corte frena embargos por fotomultas en Autopistas del Café</h3>
+                                    <p class="text-slate-400 text-sm mb-4 line-clamp-3">Fallo judicial determina que no se pueden congelar cuentas bancarias a conductores sin notificación personal y evidencia de quién iba al volante.</p>
+                                    <span class="text-slate-300 text-xs uppercase tracking-wider group-hover:text-yellow-400 transition">Análisis Legal &rarr;</span>
+                                </div>
+                            </article>
+                        </div>
+                    </div>
+
+                    <!-- Columna Lateral (Sidebar) -->
+                    <div class="lg:col-span-4 space-y-8 fade-enter" style="animation-delay: 0.4s;">
+                        <!-- Widget Clima Armenia (Visual) -->
+                        <div class="glass-panel p-6 rounded-2xl relative overflow-hidden">
+                            <div class="absolute -right-4 -top-4 text-slate-700 opacity-30">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-32 w-32" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+                            </div>
+                            <h3 class="text-sm font-bold text-yellow-400 uppercase tracking-widest mb-4">Estado Vías / Clima</h3>
+                            <div class="flex items-center justify-between relative z-10">
+                                <div>
+                                    <p class="text-3xl font-light">Armenia</p>
+                                    <p class="text-sm text-slate-400">Lluvias ligeras. Vías resbaladizas.</p>
+                                </div>
+                                <div class="text-4xl font-bold cinematic-title">19°C</div>
+                            </div>
+                        </div>
+
+                        <!-- AdSense Vertical -->
+                        <div class="ad-placeholder w-full h-[400px] rounded-2xl flex flex-col justify-center">
+                            <p class="text-xs uppercase tracking-widest mb-2">Publicidad Regional</p>
+                            <p class="text-[10px]">Banner 300x600</p>
+                        </div>
+
+                        <!-- Breves Quindío -->
+                        <div class="glass-panel p-6 rounded-2xl">
+                            <h3 class="text-sm font-bold text-yellow-400 uppercase tracking-widest mb-4 border-b border-slate-700 pb-2">Breves del Quindío</h3>
+                            <ul class="space-y-4">
+                                <li class="border-b border-slate-800 pb-3">
+                                    <a href="#" class="hover:text-yellow-400 transition block">
+                                        <p class="text-xs text-slate-400 mb-1">Montenegro</p>
+                                        <h4 class="font-bold text-sm">Operativos de control a motociclistas en la vía al Parque del Café.</h4>
+                                    </a>
+                                </li>
+                                <li class="border-b border-slate-800 pb-3">
+                                    <a href="#" class="hover:text-yellow-400 transition block">
+                                        <p class="text-xs text-slate-400 mb-1">Armenia</p>
+                                        <h4 class="font-bold text-sm">Se restablece el paso en el intercambiador de Los Kioscos tras obras de reparcheo.</h4>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="hover:text-yellow-400 transition block">
+                                        <p class="text-xs text-slate-400 mb-1">Terminal de Transportes</p>
+                                        <h4 class="font-bold text-sm">Se esperan más de 50.000 viajeros durante el puente festivo.</h4>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA: PODCASTS (Sentido Vial Radio) -->
+        <!-- ========================================== -->
+        <section id="view-podcasts" class="view-section py-12">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16 fade-enter">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white cinematic-title mb-4">Radio <span class="text-yellow-400 italic">Vial</span></h2>
+                    <p class="text-slate-400 max-w-2xl mx-auto">Análisis profundo sobre política, judicial y movilidad en el departamento.</p>
+                </div>
+
+                <div class="max-w-4xl mx-auto">
+                    <!-- Player Principal -->
+                    <div class="glass-panel p-8 rounded-3xl mb-12 flex flex-col md:flex-row items-center gap-8 shadow-2xl relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-yellow-500/10 to-blue-600/10 z-0"></div>
+                        <div class="w-48 h-48 rounded-xl bg-slate-800 shrink-0 shadow-2xl relative z-10 overflow-hidden group">
+                            <img src="https://images.unsplash.com/photo-1589903308904-1010c2294adc?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-80" alt="Podcast">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <button class="bg-yellow-400 text-slate-900 rounded-full p-4 hover:scale-110 transition shadow-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="relative z-10">
+                            <span class="text-yellow-400 text-xs font-bold tracking-widest uppercase mb-2 block">Episodio Destacado • Judicial</span>
+                            <h3 class="text-3xl font-bold text-white cinematic-title mb-4">¿Cómo defenderse de una fotomulta en Armenia?</h3>
+                            <p class="text-slate-400 text-sm mb-6">Un abogado experto en tránsito nos explica paso a paso el proceso de impugnación ante SETTA basándose en las últimas sentencias de la Corte.</p>
+                            <div class="flex items-center space-x-4">
+                                <span class="text-slate-500 text-xs">45 Minutos</span>
+                                <span class="text-slate-500 text-xs">•</span>
+                                <span class="bg-slate-800 px-3 py-1 rounded text-xs">Escuchar en Spotify</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Episodios -->
+                    <div class="space-y-4">
+                        <div class="glass-panel p-4 rounded-xl flex items-center hover:bg-white/5 transition cursor-pointer">
+                            <div class="text-slate-500 font-bold w-8 text-center">02</div>
+                            <div class="flex-1 px-4">
+                                <h4 class="text-white font-bold">Debate: El estado de las vías rurales en el Quindío</h4>
+                                <p class="text-slate-400 text-xs mt-1">Sección Política</p>
+                            </div>
+                            <div class="text-slate-500 text-sm">32:15</div>
+                        </div>
+                        <div class="glass-panel p-4 rounded-xl flex items-center hover:bg-white/5 transition cursor-pointer">
+                            <div class="text-slate-500 font-bold w-8 text-center">03</div>
+                            <div class="flex-1 px-4">
+                                <h4 class="text-white font-bold">Nueva Reglamentación para Patinetas Eléctricas</h4>
+                                <p class="text-slate-400 text-xs mt-1">Sección Sostenibilidad</p>
+                            </div>
+                            <div class="text-slate-500 text-sm">28:40</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA: EDUCACIÓN / SIMULADORES -->
+        <!-- ========================================== -->
+        <section id="view-educacion" class="view-section py-12">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16 fade-enter">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white cinematic-title mb-4">Simuladores <span class="text-yellow-400 italic">Virtuales</span></h2>
+                    <p class="text-slate-400 max-w-2xl mx-auto">Pon a prueba tus conocimientos y reflejos antes de salir a las vías del departamento.</p>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                    <!-- Simulador 1 -->
+                    <div class="glass-panel rounded-2xl p-8 relative overflow-hidden group border border-slate-700/50 hover:border-yellow-400/50 transition duration-500 cursor-pointer text-center" onclick="abrirModalSimulador('senales')">
+                        <div class="w-24 h-24 bg-slate-800 rounded-full mx-auto flex items-center justify-center mb-6 shadow-2xl group-hover:scale-110 transition duration-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white cinematic-title mb-3">Examen Teórico Quindío</h3>
+                        <p class="text-slate-400 text-sm mb-8 px-4">Preguntas basadas en la normatividad colombiana y situaciones reales de las vías del Eje Cafetero.</p>
+                        <button class="bg-transparent border border-yellow-400 text-yellow-400 px-8 py-3 rounded uppercase tracking-widest text-xs font-bold group-hover:bg-yellow-400 group-hover:text-slate-900 transition">Iniciar Prueba</button>
+                    </div>
+
+                    <!-- Simulador 2 -->
+                    <div class="glass-panel rounded-2xl p-8 relative overflow-hidden group border border-slate-700/50 hover:border-red-500/50 transition duration-500 cursor-pointer text-center" onclick="abrirModalSimulador('reflejos')">
+                        <div class="w-24 h-24 bg-slate-800 rounded-full mx-auto flex items-center justify-center mb-6 shadow-2xl group-hover:scale-110 transition duration-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        </div>
+                        <h3 class="text-2xl font-bold text-white cinematic-title mb-3">Test de Frenado</h3>
+                        <p class="text-slate-400 text-sm mb-8 px-4">Mide tu tiempo de reacción (en milisegundos). Vital para evitar choques en vías rápidas como la Autopista del Café.</p>
+                        <button class="bg-transparent border border-red-500 text-red-500 px-8 py-3 rounded uppercase tracking-widest text-xs font-bold group-hover:bg-red-500 group-hover:text-white transition">Medir Reflejos</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA: ASESORÍA JURÍDICA -->
+        <!-- ========================================== -->
+        <section id="view-asesoria" class="view-section py-12">
+            <div class="container mx-auto px-4 max-w-4xl">
+                <div class="text-center mb-12 fade-enter">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white cinematic-title mb-4">Bufete <span class="text-yellow-400 italic">Virtual</span></h2>
+                    <p class="text-slate-400 max-w-2xl mx-auto">Defensa técnica contra comparendos, embargos y fotomultas en todo el departamento del Quindío.</p>
+                </div>
+
+                <div class="glass-panel rounded-3xl p-8 md:p-12 shadow-2xl">
+                    <form id="formAsesoriaSPA" onsubmit="event.preventDefault(); alert('Solicitud enviada a nuestro equipo legal en Armenia. Nos contactaremos en 24h.'); this.reset();" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Nombre Completo *</label>
+                                <input type="text" required class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">WhatsApp *</label>
+                                <input type="tel" required class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-yellow-400 focus:ring-1 focus:ring-yellow-400 outline-none transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Entidad de Tránsito *</label>
+                                <select required class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-yellow-400 outline-none transition appearance-none">
+                                    <option value="" disabled selected>Selecciona...</option>
+                                    <option value="setta">SETTA (Armenia)</option>
+                                    <option value="idteq">IDTEQ (Quindío)</option>
+                                    <option value="calarca">Tránsito Calarcá</option>
+                                    <option value="nacional">Nacional (POLTRA)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Tipo de Caso *</label>
+                                <select required class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-yellow-400 outline-none transition appearance-none">
+                                    <option value="" disabled selected>Selecciona...</option>
+                                    <option value="fotomulta">Fotomulta / Embargo</option>
+                                    <option value="accidente">Accidente de Tránsito</option>
+                                    <option value="alcoholemia">Alcoholemia</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-widest mb-2">Descripción del caso *</label>
+                            <textarea required rows="4" class="w-full bg-slate-800/50 border border-slate-700 rounded-lg px-4 py-3 text-white focus:border-yellow-400 outline-none transition resize-none"></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-yellow-400 text-slate-900 font-bold uppercase tracking-widest py-4 rounded-lg hover:bg-yellow-300 transition shadow-[0_0_15px_rgba(250,204,21,0.3)]">
+                            Solicitar Análisis Gratuito
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA: CLASIFICADOS -->
+        <!-- ========================================== -->
+        <section id="view-clasificados" class="view-section py-12">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row justify-between items-end mb-12 fade-enter">
+                    <div>
+                        <h2 class="text-4xl md:text-5xl font-bold text-white cinematic-title mb-2">Mercado <span class="text-yellow-400 italic">Vial</span></h2>
+                        <p class="text-slate-400">Clasificados y empleos en el Eje Cafetero.</p>
+                    </div>
+                    <button onclick="abrirModalSimulador('crear-clasificado')" class="mt-4 md:mt-0 border border-yellow-400 text-yellow-400 px-6 py-2 rounded text-sm font-bold uppercase tracking-widest hover:bg-yellow-400 hover:text-slate-900 transition">
+                        + Publicar Anuncio
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Tarjeta Clasificado -->
+                    <div class="glass-panel rounded-xl overflow-hidden group">
+                        <div class="h-40 bg-slate-800 relative overflow-hidden">
+                            <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=400" class="w-full h-full object-cover group-hover:scale-110 transition duration-500 opacity-70 group-hover:opacity-100" alt="Carro">
+                            <span class="absolute top-2 right-2 bg-blue-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Venta</span>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-white mb-1">Chevrolet Spark GT 2019</h3>
+                            <p class="text-slate-400 text-xs mb-3">Armenia, Q. • Único dueño</p>
+                            <p class="text-yellow-400 font-bold">$32.000.000</p>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta Empleo -->
+                    <div class="glass-panel rounded-xl overflow-hidden group">
+                        <div class="h-40 bg-slate-800 relative flex items-center justify-center border-b border-slate-700">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-slate-600 group-hover:text-green-500 transition duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" /></svg>
+                            <span class="absolute top-2 right-2 bg-green-600 text-white text-[10px] font-bold px-2 py-1 rounded uppercase tracking-wider">Empleo</span>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-white mb-1">Conductor Camión C2</h3>
+                            <p class="text-slate-400 text-xs mb-3">Calarcá, Q. • Logística</p>
+                            <p class="text-yellow-400 font-bold">$1.800.000 + Prestaciones</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- VISTA: REDES SOCIALES (NUEVA SECCIÓN) -->
+        <!-- ========================================== -->
+        <section id="view-redes" class="view-section py-12">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16 fade-enter">
+                    <h2 class="text-4xl md:text-5xl font-bold text-white cinematic-title mb-4">En el <span class="text-yellow-400 italic">Radar</span></h2>
+                    <p class="text-slate-400 max-w-2xl mx-auto">¿Qué está pasando en las redes? Reportes ciudadanos, videos virales y actualidad en tiempo real.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 max-w-6xl mx-auto fade-enter" style="animation-delay: 0.2s;">
+                    <!-- Columna TikTok -->
+                    <div class="lg:col-span-2">
+                        <div class="glass-panel rounded-3xl p-6 shadow-2xl flex flex-col items-center">
+                            <h3 class="text-white font-bold uppercase tracking-widest text-sm mb-6 flex items-center w-full border-b border-slate-700 pb-3">
+                                <svg class="w-6 h-6 mr-3 text-white" fill="currentColor" viewBox="0 0 448 512"><path d="M448 209.91a210.06 210.06 0 01-122.77-39.25v178.72A162.55 162.55 0 11185 188.31v89.89a74.62 74.62 0 1052.23 71.18V0h88a121.18 121.18 0 001.86 22.17h.12A122.18 122.18 0 00448 209.91z"/></svg>
+                                Últimos Videos en TikTok
+                            </h3>
+                            <!-- Contenedor blanco para respetar el diseño nativo de TikTok embed -->
+                            <div class="w-full bg-white rounded-2xl overflow-hidden flex justify-center">
+                                <blockquote class="tiktok-embed" cite="https://www.tiktok.com/@sentido.vial" data-unique-id="sentido.vial" data-embed-type="creator" style="max-width: 780px; min-width: 288px;" > <section> <a target="_blank" href="https://www.tiktok.com/@sentido.vial?refer=creator_embed">@sentido.vial</a> </section> </blockquote> <script async src="https://www.tiktok.com/embed.js"></script>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Columna Otras Redes / Destacados -->
+                    <div class="space-y-6">
+                        <!-- Instagram Widget -->
+                        <div class="glass-panel rounded-3xl p-6 shadow-2xl border-t-4 border-[#E1306C]">
+                            <h3 class="text-[#E1306C] font-bold uppercase tracking-widest text-sm mb-4 flex items-center border-b border-slate-700 pb-3">
+                                <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clip-rule="evenodd" /></svg>
+                                Comunidad en Instagram
+                            </h3>
+                            <p class="text-sm text-slate-400 mb-6">Sigue nuestros reportes ciudadanos diarios e historias destacadas desde las vías del Quindío.</p>
+                            <a href="https://www.instagram.com/sentidovialquindio/" target="_blank" class="flex justify-center items-center w-full bg-slate-800 hover:bg-[#E1306C] transition text-white font-bold py-3 rounded-xl shadow-lg">Ir a Instagram</a>
+                        </div>
+                        
+                        <!-- Facebook Widget -->
+                        <div class="glass-panel rounded-3xl p-6 shadow-2xl border-t-4 border-[#1877F2]">
+                            <h3 class="text-[#1877F2] font-bold uppercase tracking-widest text-sm mb-4 flex items-center border-b border-slate-700 pb-3">
+                                <svg class="w-6 h-6 mr-3" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg>
+                                Grupo Oficial de Facebook
+                            </h3>
+                            <p class="text-sm text-slate-400 mb-6">Únete a la conversación, debates y transmisiones en vivo con autoridades locales.</p>
+                            <a href="https://www.facebook.com/sentido.vial.2025" target="_blank" class="flex justify-center items-center w-full bg-slate-800 hover:bg-[#1877F2] transition text-white font-bold py-3 rounded-xl shadow-lg">Ir a Facebook</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página Cinematográfico -->
+    <footer class="border-t border-slate-800 bg-slate-950 pt-16 pb-8 mt-12 relative z-10">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-12 mb-12">
+                <div>
+                    <img src="https://i.postimg.cc/brKwkSQD/recrea-este-logo-en-fondo-202605012011.jpg" alt="Logo" class="h-8 w-auto rounded mb-6 opacity-80">
+                    <p class="text-slate-500 text-sm font-light leading-relaxed">
+                        El portal líder en seguridad vial, noticias y servicios jurídicos para el departamento del Quindío y el Eje Cafetero.
+                    </p>
+                </div>
+                <div class="flex flex-col space-y-3 text-sm font-bold tracking-widest uppercase text-slate-400">
+                    <a href="javascript:void(0)" onclick="navigate('noticias')" class="hover:text-yellow-400 transition">Noticias SETTA</a>
+                    <a href="javascript:void(0)" onclick="navigate('asesoria')" class="hover:text-yellow-400 transition">Asesoría Legal</a>
+                    <a href="javascript:void(0)" onclick="navigate('educacion')" class="hover:text-yellow-400 transition">Simuladores</a>
+                </div>
+                <div>
+                    <!-- Redes Sociales (Widget TikTok) -->
+                    <p class="font-bold tracking-widest uppercase text-sm text-yellow-400 mb-4">Síguenos en Quindío</p>
+                    <div class="flex space-x-4 mb-6">
+                        <a href="https://www.facebook.com/sentido.vial.2025" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-[#1877F2] hover:text-white transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></a>
+                        <a href="https://www.instagram.com/sentidovialquindio/" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-[#E1306C] hover:text-white transition"><svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.067.06 1.407.06 4.123v.08c0 2.643-.012 2.987-.06 4.043-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.067.048-1.407.06-4.123.06h-.08c-2.643 0-2.987-.012-4.043-.06-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.047-1.024-.06-1.379-.06-3.808v-.63c0-2.43.013-2.784.06-3.808.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 015.45 2.525c.636-.247 1.363-.416 2.427-.465C8.901 2.013 9.256 2 11.685 2h.63zm-.081 1.802h-.468c-2.456 0-2.784.011-3.807.058-.975.045-1.504.207-1.857.344-.467.182-.8.398-1.15.748-.35.35-.566.683-.748 1.15-.137.353-.3.882-.344 1.857-.047 1.023-.058 1.351-.058 3.807v.468c0 2.456.011 2.784.058 3.807.045.975.207 1.504.344 1.857.182.466.399.8.748 1.15.35.35.683.566 1.15.748.353.137.882.3 1.857.344 1.054.048 1.37.058 4.041.058h.08c2.597 0 2.917-.01 3.96-.058.976-.045 1.505-.207 1.858-.344.466-.182.8-.398 1.15-.748.35-.35.566-.683.748-1.15.137-.353.3-.882.344-1.857.048-1.055.058-1.37.058-4.041v-.08c0-2.597-.01-2.917-.058-3.96-.045-.976-.207-1.505-.344-1.858a3.097 3.097 0 00-.748-1.15 3.098 3.098 0 00-1.15-.748c-.353-.137-.882-.3-1.857-.344-1.023-.047-1.351-.058-3.807-.058zM12 6.865a5.135 5.135 0 110 10.27 5.135 5.135 0 010-10.27zm0 1.802a3.333 3.333 0 100 6.666 3.333 3.333 0 000-6.666zm5.338-3.205a1.2 1.2 0 110 2.4 1.2 1.2 0 010-2.4z" clip-rule="evenodd" /></a>
+                        <a href="https://www.tiktok.com/@sentido.vial" target="_blank" class="w-10 h-10 rounded-full bg-slate-800 flex items-center justify-center text-slate-400 hover:bg-white hover:text-black transition"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 448 512"><path d="M448 209.91a210.06 210.06 0 01-122.77-39.25v178.72A162.55 162.55 0 11185 188.31v89.89a74.62 74.62 0 1052.23 71.18V0h88a121.18 121.18 0 001.86 22.17h.12A122.18 122.18 0 00448 209.91z"/></svg></a>
+                    </div>
+                </div>
+            </div>
+            <div class="text-center text-slate-600 text-xs border-t border-slate-900 pt-8">
+                &copy; 2026 Sentido Vial Quindío.
+            </div>
+        </div>
+    </footer>
+
+    <!-- ============================================== -->
+    <!-- MODAL MULTIUSO (NOTICIAS / SIMULADORES / FORMULARIOS) -->
+    <!-- ============================================== -->
+    <div id="masterModal" class="fixed inset-0 bg-slate-950/90 z-[100] hidden flex items-center justify-center p-0 md:p-6 backdrop-blur-md transition-opacity">
+        <div class="bg-slate-900 w-full h-full md:h-auto md:max-h-[90vh] md:rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden relative flex flex-col border border-slate-700 max-w-4xl">
+            <!-- Modal Header -->
+            <div class="glass-nav text-white p-5 flex justify-between items-center shrink-0 border-b border-slate-700">
+                <h3 id="modalTitle" class="text-xl font-bold cinematic-title tracking-wider">Detalle</h3>
+                <button onclick="cerrarModal()" class="text-slate-400 hover:text-white transition rounded-full p-2 hover:bg-white/10">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+            </div>
+            <!-- Modal Body -->
+            <div id="modalBody" class="p-6 md:p-10 overflow-y-auto flex-1 text-slate-300">
+                <!-- Inyectado por JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================== -->
+    <!-- LÓGICA DE JAVASCRIPT (SPA & MODALES) -->
+    <!-- ============================================== -->
+    <script>
+        // --- 1. LÓGICA DE NAVEGACIÓN SPA ---
+        function navigate(viewId) {
+            // Ocultar todas las vistas
+            document.querySelectorAll('.view-section').forEach(sec => {
+                sec.classList.remove('active');
+                sec.style.display = 'none';
+                sec.style.opacity = '0';
+            });
+
+            // Mostrar la vista seleccionada
+            const target = document.getElementById('view-' + viewId);
+            if (target) {
+                target.style.display = 'block';
+                // Pequeño delay para permitir transición CSS
+                setTimeout(() => {
+                    target.classList.add('active');
+                    target.style.opacity = '1';
+                }, 50);
+            }
+
+            // Actualizar estilo de los enlaces del menú
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('text-yellow-400');
+                if (link.getAttribute('data-target') === viewId) {
+                    link.classList.add('text-yellow-400');
+                }
+            });
+
+            // Cerrar menú móvil si está abierto
+            document.getElementById('mobileMenu').classList.add('hidden');
+            
+            // Scroll al top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- 2. MENÚ MÓVIL ---
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('mobileMenu').classList.toggle('hidden');
+        });
+
+        // --- 3. LÓGICA DE MODALES (Noticias y Simuladores) ---
+        function abrirModalNoticia(id) {
+            const modal = document.getElementById('masterModal');
+            const titulo = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            if (id === 'pico-placa') {
+                titulo.innerText = 'Actualidad SETTA';
+                body.innerHTML = `
+                    <div class="space-y-6">
+                        <img src="https://images.unsplash.com/photo-1506526135688-6d274092b77a?auto=format&fit=crop&q=80&w=1000" class="w-full h-64 object-cover rounded-xl border border-slate-700" alt="Armenia">
+                        <h2 class="text-3xl font-bold text-white cinematic-title">Nueva rotación del Pico y Placa en Armenia</h2>
+                        <p class="text-lg font-light">La Secretaría de Tránsito y Transporte de Armenia (SETTA) ha emitido el nuevo decreto que modifica la rotación numérica para vehículos particulares y motocicletas.</p>
+                        
+                        <div class="bg-slate-800 p-6 rounded-xl border border-slate-700">
+                            <h4 class="text-yellow-400 font-bold uppercase tracking-widest text-sm mb-4">Perímetro Restringido (Centro)</h4>
+                            <p class="text-sm">La restricción aplica desde la Calle 11 hasta la Calle 25, y entre la Carrera 13 y la Carrera 19. El horario se mantiene de 7:00 a.m. a 7:00 p.m.</p>
+                        </div>
+                        
+                        <p class="text-sm">Invitamos a los conductores cuyabros a estar atentos a la señalización instalada en los puntos de acceso al centro de la ciudad para evitar fotodetecciones o comparendos físicos por parte de los agentes (Guarda de tránsito).</p>
+                    </div>
+                `;
+            } else if (id === 'fotomultas-quindio') {
+                titulo.innerText = 'Análisis Jurídico Regional';
+                body.innerHTML = `
+                    <div class="space-y-6">
+                        <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&q=80&w=800" class="w-full h-64 object-cover rounded-xl border border-slate-700" alt="Cámara">
+                        <h2 class="text-3xl font-bold text-white cinematic-title">Corte frena embargos por fotomultas en Autopistas del Café</h2>
+                        <p class="text-lg font-light">Un reciente fallo ampara a cientos de conductores del Quindío que vieron sus cuentas bancarias embargadas sin previo aviso por comparendos captados en las cámaras de velocidad ubicadas en la vía Armenia - Pereira y Armenia - Calarcá.</p>
+                        <p class="text-sm">El tribunal reiteró, amparado en la Sentencia C-038 de 2020 de la Corte Constitucional, que las concesiones viales y los institutos de tránsito departamentales (como el IDTEQ) <strong>no pueden asumir la culpabilidad del propietario del vehículo</strong> de forma automática.</p>
+                        <button onclick="cerrarModal(); navigate('asesoria');" class="mt-6 bg-yellow-400 text-slate-900 px-6 py-3 rounded font-bold uppercase tracking-widest text-sm w-full md:w-auto hover:bg-yellow-300">Solicitar Asesoría para Embargos</button>
+                    </div>
+                `;
+            }
+        }
+
+        function abrirModalSimulador(id) {
+            const modal = document.getElementById('masterModal');
+            const titulo = document.getElementById('modalTitle');
+            const body = document.getElementById('modalBody');
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+
+            if (id === 'crear-clasificado') {
+                titulo.innerText = 'Publicar Clasificado Eje Cafetero';
+                body.innerHTML = `
+                    <form onsubmit="event.preventDefault(); alert('Enviado a revisión'); cerrarModal();" class="space-y-4">
+                        <div>
+                            <label class="block text-xs uppercase tracking-widest text-slate-400 mb-1">Categoría</label>
+                            <select class="w-full bg-slate-800 border border-slate-700 rounded p-3 text-white focus:border-yellow-400 outline-none">
+                                <option>Venta Vehículo</option>
+                                <option>Oferta Empleo (Conductor)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs uppercase tracking-widest text-slate-400 mb-1">Título</label>
+                            <input type="text" placeholder="Ej. Vendo Moto en Calarcá" class="w-full bg-slate-800 border border-slate-700 rounded p-3 text-white focus:border-yellow-400 outline-none">
+                        </div>
+                        <button type="submit" class="w-full bg-yellow-400 text-slate-900 font-bold p-4 rounded uppercase tracking-widest mt-4 hover:bg-yellow-300">Publicar</button>
+                    </form>
+                `;
+            } else if (id === 'senales') {
+                titulo.innerText = 'Examen Teórico (Quindío)';
+                body.innerHTML = `
+                    <div class="text-center py-10">
+                        <h2 class="text-2xl cinematic-title text-white mb-4">¿A qué velocidad máxima puedes circular por la Avenida Centenario de Armenia?</h2>
+                        <div class="space-y-3 max-w-md mx-auto">
+                            <button onclick="alert('❌ Incorrecto. Según la Ley 2251 el límite urbano es menor.')" class="w-full p-4 border border-slate-600 rounded-xl hover:bg-slate-800 transition">60 km/h</button>
+                            <button onclick="alert('✅ ¡Correcto! 50 km/h es el límite máximo urbano en Colombia.')" class="w-full p-4 border border-slate-600 rounded-xl hover:bg-yellow-400 hover:text-slate-900 font-bold transition">50 km/h</button>
+                            <button onclick="alert('❌ Incorrecto.')" class="w-full p-4 border border-slate-600 rounded-xl hover:bg-slate-800 transition">30 km/h</button>
+                        </div>
+                    </div>
+                `;
+            } else if (id === 'reflejos') {
+                titulo.innerText = 'Test de Reacción';
+                body.innerHTML = `
+                    <div class="text-center py-10">
+                        <div class="bg-red-600 w-full h-64 rounded-2xl flex items-center justify-center cursor-pointer active:scale-95 transition-transform" onclick="this.classList.replace('bg-red-600', 'bg-green-500'); this.innerHTML='<span class=\\'text-4xl font-bold cinematic-title text-white\\'>0.25 Segundos</span>';">
+                            <span class="text-2xl font-bold uppercase tracking-widest text-white">Toque aquí para frenar</span>
+                        </div>
+                        <p class="mt-4 text-slate-400 text-sm">Toca la caja roja tan pronto como cambie.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function cerrarModal() {
+            document.getElementById('masterModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.getElementById('modalBody').innerHTML = '';
+        }
+
+        // --- 4. WIDGET DE PICO Y PLACA (Dinámico) ---
+        function initDashboard() {
+            const dias = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+            const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            
+            // Lógica de rotación estándar de Armenia (Ajustable según el decreto de SETTA)
+            const placas = ['LIBRE', '1 y 2', '3 y 4', '5 y 6', '7 y 8', '9 y 0', 'LIBRE'];
+            
+            const hoy = new Date();
+            const diaSemana = hoy.getDay();
+            const diaMes = hoy.getDate();
+            const mes = meses[hoy.getMonth()];
+            const anio = hoy.getFullYear();
+
+            // Actualizar textos en la UI
+            document.getElementById('fecha-actual').innerText = `${dias[diaSemana]}, ${diaMes} ${mes} ${anio}`;
+            document.getElementById('dia-pico-placa').innerText = dias[diaSemana].toUpperCase();
+            
+            const txtPlaca = document.getElementById('num-pico-placa');
+            txtPlaca.innerText = placas[diaSemana];
+
+            // Validar Festivos (Ejemplo: 1 de Mayo Día del Trabajo)
+            // Normalmente en festivos no aplica el pico y placa en Armenia
+            if (diaMes === 1 && hoy.getMonth() === 4) { // 4 es Mayo en JS (0-indexado)
+                txtPlaca.innerText = "FESTIVO";
+                txtPlaca.classList.replace('text-6xl', 'text-4xl');
+                txtPlaca.classList.add('text-green-400');
+            } else if (diaSemana === 0 || diaSemana === 6) {
+                txtPlaca.classList.replace('text-6xl', 'text-4xl');
+                txtPlaca.classList.add('text-green-400');
+            }
+        }
+
+        // Inicializar mostrando la vista Home y el Widget
+        navigate('home');
+        initDashboard();
+
+    </script>
+</body>
+</html>
